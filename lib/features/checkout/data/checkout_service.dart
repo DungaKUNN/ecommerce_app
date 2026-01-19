@@ -1,0 +1,32 @@
+import 'dart:convert';
+import '../../../core/network/api_client.dart';
+
+class CheckoutService {
+  static Future<Map<String, dynamic>> createOrder({
+    required String token,
+    required Map<String, dynamic> address,
+    required int shippingMethodId,
+    String? couponCode,
+    required List<Map> items,
+  }) async {
+    final body = {
+      "address": address,
+      "shippingMethodId": shippingMethodId,
+      "couponCode": couponCode,
+      "items":
+          items
+              .map(
+                (e) => {"product_id": e["id"], "quantity": e["quantity"] ?? 1},
+              )
+              .toList(),
+    };
+
+    final response = await ApiClient.post("/orders", body, token: token);
+
+    if (response.statusCode != 201) {
+      throw Exception("Error al crear la orden");
+    }
+
+    return jsonDecode(response.body);
+  }
+}
