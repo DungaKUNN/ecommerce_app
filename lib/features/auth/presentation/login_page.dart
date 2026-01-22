@@ -21,12 +21,18 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> login() async {
     setState(() => loading = true);
     try {
-      final token = await AuthService.login(
+      final response = await AuthService.login(
         email: emailCtrl.text.trim(),
         password: passCtrl.text,
       );
 
-      await SecureStorage.saveToken(token);
+      await SecureStorage.saveToken(response["token"]);
+
+      // ✅ guarda email (CLAVE)
+      final userEmail = response["user"]?["email"];
+      if (userEmail != null) {
+        await SecureStorage.saveEmail(userEmail.toString());
+      }
 
       if (!mounted) return;
 

@@ -5,7 +5,7 @@ class AuthService {
   // ------------------
   // LOGIN
   // ------------------
-  static Future<String> login({
+  static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
   }) async {
@@ -18,8 +18,7 @@ class AuthService {
       throw Exception("Login failed");
     }
 
-    final data = jsonDecode(response.body);
-    return data["token"];
+    return jsonDecode(response.body);
   }
 
   // ------------------

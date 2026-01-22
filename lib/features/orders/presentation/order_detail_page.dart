@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../home/home_page.dart';
+import 'package:intl/intl.dart';
 
 class OrderDetailPage extends StatelessWidget {
   final Map<String, dynamic> order;
@@ -207,6 +208,34 @@ class OrderDetailPage extends StatelessWidget {
     }
   }
 
+  int _statusIndex(String status) {
+    switch (status) {
+      case "PENDING_PAYMENT":
+        return 0;
+      case "PAID":
+        return 1;
+      case "SHIPPED":
+        return 2;
+      case "DELIVERED":
+        return 3;
+      default:
+        return 0;
+    }
+  }
+
+  String? _getDateForStatus(String status) {
+    final entry = order["timeline"].firstWhere(
+      (e) => e["status"] == status,
+      orElse: () => null,
+    );
+
+    if (entry == null) return null;
+
+    return DateFormat(
+      "dd MMM yyyy • HH:mm",
+    ).format(DateTime.parse(entry["date"]));
+  }
+
   // ==========================
   // MODALS
   // ==========================
@@ -301,16 +330,66 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _timeline(List timeline) {
+    final currentStatus = order["status"];
+
+    final allSteps = ["PENDING_PAYMENT", "PAID", "SHIPPED", "DELIVERED"];
+
     return Column(
       children:
-          timeline.map<Widget>((step) {
-            return ListTile(
-              leading: Icon(
-                Icons.check_circle,
-                color: _statusColor(step["status"]),
-              ),
-              title: Text(_statusLabel(step["status"])),
-              subtitle: Text(step["date"].toString()),
+          allSteps.map((status) {
+            final isCompleted =
+                _statusIndex(status) < _statusIndex(currentStatus);
+            final isActive = status == currentStatus;
+            final date = _getDateForStatus(status);
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Icon(
+                      isCompleted
+                          ? Icons.check_circle
+                          : isActive
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color:
+                          isCompleted || isActive
+                              ? _statusColor(status)
+                              : Colors.grey,
+                    ),
+                    if (status != allSteps.last)
+                      Container(
+                        width: 2,
+                        height: 30,
+                        color: Colors.grey.shade400,
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _statusLabel(status),
+                        style: TextStyle(
+                          fontWeight:
+                              isActive ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      if (date != null)
+                        Text(
+                          date,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             );
           }).toList(),
     );

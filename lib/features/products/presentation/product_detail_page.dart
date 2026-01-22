@@ -133,6 +133,9 @@ class ProductDetailPage extends StatelessWidget {
   }
 
   Widget _bottomBar(BuildContext context, ColorScheme colors) {
+    final int stock = product["stock"] ?? 0;
+    final bool hasStock = stock > 0;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -144,33 +147,37 @@ class ProductDetailPage extends StatelessWidget {
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
+          backgroundColor: hasStock ? colors.primary : colors.surfaceVariant,
+          foregroundColor:
+              hasStock ? colors.onPrimary : colors.onSurfaceVariant,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        onPressed: () {
-          context.read<CartController>().add(product);
+        onPressed:
+            hasStock
+                ? () {
+                  context.read<CartController>().add(product);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text("Producto agregado al carrito"),
-              action: SnackBarAction(
-                label: "Ver carrito",
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartPage()),
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text("Producto agregado al carrito"),
+                      action: SnackBarAction(
+                        label: "Ver carrito",
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const CartPage()),
+                          );
+                        },
+                      ),
+                    ),
                   );
-                },
-              ),
-            ),
-          );
-        },
-        child: const Text(
-          "Agregar al carrito",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                }
+                : null, // 🔥 CLAVE
+        child: Text(
+          hasStock ? "Agregar al carrito" : "Producto sin stock",
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -201,15 +208,25 @@ class ProductDetailPage extends StatelessWidget {
   }
 
   Widget _stockBadge(ColorScheme colors) {
+    final int stock = product["stock"] ?? 0;
+
+    final bool hasStock = stock > 0;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: colors.primary.withOpacity(0.1),
+        color:
+            hasStock
+                ? colors.primary.withOpacity(0.1)
+                : colors.error.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        "En stock",
-        style: TextStyle(color: colors.primary, fontWeight: FontWeight.w600),
+        hasStock ? "En stock ($stock)" : "Sin stock",
+        style: TextStyle(
+          color: hasStock ? colors.primary : colors.error,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

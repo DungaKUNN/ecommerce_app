@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'data/checkout_service.dart';
+import '../../core/storage/secure_storage.dart';
+import '../../core/network/api_client.dart';
+import 'dart:convert';
 
 class ShippingMethod {
   final int id;
@@ -162,28 +165,50 @@ class CheckoutController extends ChangeNotifier {
     required String token,
     required List<Map> cartItems,
   }) async {
-    print("🚀 ENVIANDO ORDER");
-    print("TOKEN: $token");
-    print("ITEMS: $cartItems");
-    print("ADDRESS: $address");
-    print("SHIPPING: ${selectedShipping!.id}");
+    try {
+      final response = await CheckoutService.createOrder(
+        token: token,
+        address: {
+          "address": address["address"],
+          "department": department,
+          "district": district,
+          "country": address["country"],
+          "postal_code": address["postal_code"],
+        },
+        shippingMethodId: selectedShipping!.id,
+        couponCode: couponCode.isEmpty ? null : couponCode,
+        items: cartItems,
+      );
 
-    final response = await CheckoutService.createOrder(
-      token: token,
-      address: {
-        "address": address["address"],
-        "department": department,
-        "district": district,
-        "country": address["country"],
-        "postal_code": address["postal_code"],
-      },
-      shippingMethodId: selectedShipping!.id,
-      couponCode: couponCode.isEmpty ? null : couponCode,
-      items: cartItems,
-    );
+      print("✅ ORDER RESPONSE: $response");
+      return response;
+    } catch (e) {
+      print("❌ ERROR EN CONFIRM ORDER: $e");
+      rethrow;
+    }
+  }
 
-    print("✅ RESPUESTA BACKEND: $response");
+  /// Inicializa pago Izipay (backend)
+  Future<Map<String, dynamic>> initIzipayPayment({
+    required double amount,
+    required String orderId,
+    required String email,
+  }) async {
+    final token = await SecureStorage.getToken();
+    if (token == null) {
+      throw Exception("Token no encontrado");
+    }
 
-    return response;
+    final response = await ApiClient.post("/payments/izipay/init", {
+      "amount": amount,
+      "order_id": orderId,
+      "email": email,
+    }, token: token);
+
+    if (response.statusCode != 200) {
+      throw Exception("Error al inicializar pago Izipay");
+    }
+
+    return jsonDecode(response.body);
   }
 }

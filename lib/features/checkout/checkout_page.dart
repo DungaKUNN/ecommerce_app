@@ -6,6 +6,7 @@ import 'checkout_controller.dart';
 import 'order_success_page.dart';
 import '../../core/data/ubigeo_peru.dart';
 import '../../core/storage/secure_storage.dart';
+import '../payment/presentation/izipay_webview_page.dart';
 
 class CheckoutPage extends StatelessWidget {
   const CheckoutPage({super.key});
@@ -72,23 +73,62 @@ class CheckoutPage extends StatelessWidget {
                   return;
                 }
 
-                // 🚀 Crear orden en backend
+                // 1️⃣ Crear orden (PENDIENTE)
                 final order = await checkout.confirmOrder(
                   token: token,
                   cartItems: cart.items,
                 );
 
-                cart.clear();
-                checkout.reset();
+                final email = await SecureStorage.getEmail();
+                print("📧 EMAIL GUARDADO: $email");
 
-                Navigator.pushReplacement(
+                if (email == null) {
+                  _snack(context, "No se pudo obtener el email del usuario");
+                  return;
+                }
+
+                // 2️⃣ Inicializar Izipay
+                final payment = await checkout.initIzipayPayment(
+                  amount: total,
+                  orderId: order["order_number"],
+                  email: email,
+                );
+
+                print("🧾 IZIPAY INIT OK: $payment");
+
+                // 3️⃣ Abrir WebView
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => OrderSuccessPage(order: order),
+                    builder:
+                        (_) => IzipayWebViewPage(
+                          url: payment['paymentUrl'],
+                          params: Map<String, String>.from(payment['params']),
+                          orderNumber: order['order_number'],
+                          token: token,
+                        ),
                   ),
                 );
+
+                // 4️⃣ Resultado
+                if (result == true) {
+                  cart.clear();
+                  checkout.reset();
+
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OrderSuccessPage(order: order),
+                    ),
+                  );
+                } else {
+                  _snack(context, "Pago cancelado");
+                }
               } catch (e) {
-                _snack(context, e.toString());
+                print("🔥 CHECKOUT ERROR: $e");
+
+                final message = e.toString().replaceFirst("Exception: ", "");
+                _snack(context, message);
               }
             },
           ),

@@ -23,8 +23,10 @@ class CheckoutService {
 
     final response = await ApiClient.post("/orders", body, token: token);
 
-    if (response.statusCode != 201) {
-      throw Exception("Error al crear la orden");
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      print("❌ ORDER STATUS: ${response.statusCode}");
+      print("❌ ORDER BODY: ${response.body}");
+      throw Exception(response.body);
     }
 
     return jsonDecode(response.body);

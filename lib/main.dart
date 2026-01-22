@@ -8,6 +8,7 @@ import 'features/favorites/favorites_controller.dart';
 import 'features/checkout/checkout_controller.dart';
 import 'features/orders/orders_controller.dart';
 import 'features/account/profile_controller.dart';
+import 'core/routes/app_routes.dart';
 
 void main() {
   runApp(
@@ -38,6 +39,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       home: const LoginPage(),
+
+      routes: AppRoutes.routes,
     );
   }
 }
