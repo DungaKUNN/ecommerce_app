@@ -8,7 +8,7 @@ class PaymentService {
     String orderId,
     String email,
   ) async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
     if (token == null) throw Exception("Token no encontrado");
 
     final response = await ApiClient.post("/payments/izipay/init", {

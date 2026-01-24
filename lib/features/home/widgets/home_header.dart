@@ -7,7 +7,14 @@ import '../../cart/cart_controller.dart';
 import '../../cart/cart_page.dart';
 
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key});
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+
+  const HomeHeader({
+    super.key,
+    required this.searchController,
+    required this.onSearchChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +29,6 @@ class HomeHeader extends StatelessWidget {
               Image.asset("assets/images/login_header.jpg", height: 32),
               Row(
                 children: [
-                  IconButton(icon: const Icon(Icons.qr_code), onPressed: () {}),
                   // ❤️ FAVORITOS
                   Consumer<FavoritesController>(
                     builder: (_, fav, __) {
@@ -138,8 +144,10 @@ class HomeHeader extends StatelessWidget {
 
           // SEARCH
           TextField(
+            controller: searchController,
+            onChanged: onSearchChanged,
             decoration: InputDecoration(
-              hintText: "Buscar",
+              hintText: "Buscar productos",
               prefixIcon: const Icon(Icons.search),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),

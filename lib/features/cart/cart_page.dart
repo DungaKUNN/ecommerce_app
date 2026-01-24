@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import '../../core/storage/secure_storage.dart';
+import '../auth/presentation/login_page.dart';
+import '../checkout/checkout_step1_page.dart';
 import 'cart_controller.dart';
-import '../checkout/checkout_page.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -234,10 +235,7 @@ class CartPage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CheckoutPage()),
-                  );
+                  _goToCheckout(context);
                 },
                 child: const Text(
                   "Continuar con la compra",
@@ -246,6 +244,39 @@ class CartPage extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _goToCheckout(BuildContext context) async {
+    final token = await SecureStorage.getToken();
+
+    if (token == null) {
+      _loginRequired(context);
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CheckoutStep1Page()),
+    );
+  }
+
+  void _loginRequired(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          "Inicia sesión para continuar con el checkout",
+        ),
+        action: SnackBarAction(
+          label: "Iniciar sesión",
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const LoginPage()),
+            );
+          },
         ),
       ),
     );

@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 
 class ProfileService {
   static Future<Map<String, dynamic>> getProfile() async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
 
     if (token == null) {
       throw Exception("Token no encontrado");
@@ -23,7 +23,7 @@ class ProfileService {
   }
 
   static Future<void> updateProfile(Map<String, dynamic> data) async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
 
     if (token == null) {
       throw Exception("Token no encontrado");
@@ -37,7 +37,7 @@ class ProfileService {
   }
 
   static Future<void> uploadAvatar(File image) async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
 
     if (token == null) {
       throw Exception("Token no encontrado");
@@ -59,7 +59,7 @@ class ProfileService {
   }
 
   static Future<void> changePassword(String current, String next) async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
 
     final response = await ApiClient.put("/profile/change-password", {
       "current_password": current,
@@ -72,7 +72,7 @@ class ProfileService {
   }
 
   static Future<void> deleteAccount(String password) async {
-    final token = await SecureStorage.readToken();
+    final token = await SecureStorage.getToken();
 
     final response = await ApiClient.delete("/profile", {
       "password": password,

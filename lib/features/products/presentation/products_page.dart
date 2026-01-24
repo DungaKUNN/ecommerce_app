@@ -4,8 +4,9 @@ import 'widgets/product_card.dart';
 
 class ProductsPage extends StatefulWidget {
   final int? categoryId;
+  final String? searchQuery;
 
-  const ProductsPage({super.key, this.categoryId});
+  const ProductsPage({super.key, this.categoryId, this.searchQuery});
 
   @override
   State<ProductsPage> createState() => _ProductsPageState();
@@ -45,8 +46,26 @@ class _ProductsPageState extends State<ProductsPage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (products.isEmpty) {
-      return const Center(child: Text("No hay productos"));
+    final query = widget.searchQuery?.trim().toLowerCase() ?? "";
+
+    final filtered =
+        query.isEmpty
+            ? products
+            : products.where((product) {
+              final name = product["name"].toString().toLowerCase();
+              final description =
+                  product["description"]?.toString().toLowerCase() ?? "";
+              return name.contains(query) || description.contains(query);
+            }).toList();
+
+    if (filtered.isEmpty) {
+      return Center(
+        child: Text(
+          query.isEmpty
+              ? "No hay productos"
+              : "No hay resultados para tu busqueda",
+        ),
+      );
     }
 
     return GridView.builder(
@@ -57,8 +76,8 @@ class _ProductsPageState extends State<ProductsPage> {
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
-      itemCount: products.length,
-      itemBuilder: (_, i) => ProductCard(product: products[i]),
+      itemCount: filtered.length,
+      itemBuilder: (_, i) => ProductCard(product: filtered[i]),
     );
   }
 }

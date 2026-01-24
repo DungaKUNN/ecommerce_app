@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../orders/data/orders_service.dart';
-import '../../../core/routes/app_routes.dart';
 
 class IzipayWebViewPage extends StatefulWidget {
   final String url;

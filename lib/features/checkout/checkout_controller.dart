@@ -50,6 +50,7 @@ class CheckoutController extends ChangeNotifier {
 
   String? department;
   String? district;
+  String? province;
 
   // Envíos
   final List<ShippingMethod> shippingMethods = const [
@@ -65,6 +66,34 @@ class CheckoutController extends ChangeNotifier {
   double discountTotal = 0;
 
   // ======================
+  // CLIENTE
+  // ======================
+
+  final Map<String, dynamic> customer = {
+    "name": "",
+    "lastname": "",
+    "phone": "",
+    "email": "",
+  };
+
+  void setCustomerField(String key, String value) {
+    if (customer[key] == value) return;
+    customer[key] = value;
+    notifyListeners();
+  }
+
+  bool get isCustomerValid {
+    return customer["name"].toString().trim().isNotEmpty &&
+        customer["lastname"].toString().trim().isNotEmpty &&
+        customer["phone"].toString().trim().length >= 9 &&
+        customer["email"].toString().contains("@");
+  }
+
+  bool get isStep1Valid {
+    return isCustomerValid && isAddressValid && isShippingValid;
+  }
+
+  // ======================
   // SETTERS
   // ======================
 
@@ -75,6 +104,12 @@ class CheckoutController extends ChangeNotifier {
 
   void setDepartment(String value) {
     department = value;
+    district = null;
+    notifyListeners();
+  }
+
+  void setProvince(String value) {
+    province = value;
     district = null;
     notifyListeners();
   }
@@ -110,6 +145,7 @@ class CheckoutController extends ChangeNotifier {
   bool get isAddressValid {
     return address["address"].toString().trim().isNotEmpty &&
         department != null &&
+        province != null &&
         district != null;
   }
 
@@ -122,7 +158,11 @@ class CheckoutController extends ChangeNotifier {
   double subtotal(List<Map> cartItems) {
     return cartItems.fold(
       0,
-      (sum, item) => sum + ((item["price"] as num).toDouble()),
+      (sum, item) {
+        final price = (item["price"] as num).toDouble();
+        final qty = (item["quantity"] ?? 1) as int;
+        return sum + (price * qty);
+      },
     );
   }
 
@@ -165,27 +205,22 @@ class CheckoutController extends ChangeNotifier {
     required String token,
     required List<Map> cartItems,
   }) async {
-    try {
-      final response = await CheckoutService.createOrder(
-        token: token,
-        address: {
-          "address": address["address"],
-          "department": department,
-          "district": district,
-          "country": address["country"],
-          "postal_code": address["postal_code"],
-        },
-        shippingMethodId: selectedShipping!.id,
-        couponCode: couponCode.isEmpty ? null : couponCode,
-        items: cartItems,
-      );
+    final response = await CheckoutService.createOrder(
+      token: token,
+      address: {
+        "address": address["address"],
+        "department": department,
+        "district": district,
+        "country": address["country"],
+        "postal_code": address["postal_code"],
+      },
+      shippingMethodId: selectedShipping!.id,
+      couponCode: couponCode.isEmpty ? null : couponCode,
+      items: cartItems,
+      customer: customer,
+    );
 
-      print("✅ ORDER RESPONSE: $response");
-      return response;
-    } catch (e) {
-      print("❌ ERROR EN CONFIRM ORDER: $e");
-      rethrow;
-    }
+    return response;
   }
 
   /// Inicializa pago Izipay (backend)

@@ -18,10 +18,6 @@ class SecureStorage {
     return await _storage.read(key: _tokenKey);
   }
 
-  static Future<String?> readToken() async {
-    return await _storage.read(key: _tokenKey);
-  }
-
   static Future<void> deleteToken() async {
     await _storage.delete(key: _tokenKey);
   }

@@ -8,6 +8,7 @@ class CheckoutService {
     required int shippingMethodId,
     String? couponCode,
     required List<Map> items,
+    required Map<String, dynamic> customer,
   }) async {
     final body = {
       "address": address,
@@ -19,6 +20,7 @@ class CheckoutService {
                 (e) => {"product_id": e["id"], "quantity": e["quantity"] ?? 1},
               )
               .toList(),
+      "customer": customer,
     };
 
     final response = await ApiClient.post("/orders", body, token: token);
